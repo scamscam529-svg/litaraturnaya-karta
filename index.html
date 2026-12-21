@@ -862,6 +862,7 @@ button,input,select,textarea{touch-action:manipulation}
  };
  function apply(){
   const root=document.body,lang=prefs.language;
+  window.literatureLanguage=prefs.language;
   root.dataset.theme=prefs.theme==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):prefs.theme;
   root.dataset.font=prefs.font;root.dataset.motion=prefs.motion?'off':'on';
   document.documentElement.lang=lang;
@@ -1363,7 +1364,7 @@ async function sendTutorMessage(){
  try{
   const {data:{session}}=await window.literatureSupabase.auth.getSession();
   if(!session){addChatMessage('assistant','Каб карыстацца генератыўным AI-настаўнікам, увайдзі ў свой акаўнт.');status.textContent='Патрэбны ўваход у акаўнт';return;}
-  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({messages,context:JSON.stringify({authors:(window.literatureKnowledge?.authors||[]).map(a=>({name:a.name,years:a.years,bio:a.bio,works:a.works,themes:a.themes})),works:(window.literatureKnowledge?.works||[]).map(w=>({title:w.title,author:w.author,desc:w.desc,themes:w.themes,analysis:w.analysis,focus:w.focus})),terms:(window.literatureKnowledge?.terms||[])}).slice(0,20000)})});
+  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({messages,language:document.documentElement.lang||'be',context:JSON.stringify({authors:(window.literatureKnowledge?.authors||[]).map(a=>({name:a.name,years:a.years,bio:a.bio,works:a.works,themes:a.themes})),works:(window.literatureKnowledge?.works||[]).map(w=>({title:w.title,author:w.author,desc:w.desc,themes:w.themes,analysis:w.analysis,focus:w.focus})),terms:(window.literatureKnowledge?.terms||[])}).slice(0,20000)})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'Памылка AI-сэрвісу ('+response.status+').');
   addChatMessage('assistant',data.reply||'Не атрымалася атрымаць адказ.');
