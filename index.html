@@ -1422,8 +1422,14 @@ async function sendTutorMessage(){
   addChatMessage('assistant',data.reply||'Не атрымалася атрымаць адказ.');
   status.textContent='Генератыўны AI · Vercel AI Gateway';
  }catch(error){
-  addChatMessage('assistant','Не атрымалася атрымаць адказ ад генератыўнай мадэлі: '+error.message+'\n\nМожаш скарыстацца даведачным рэжымам: '+localTutorAnswer(q));
-  status.textContent='Памочнік даступны ў даведачным рэжыме';
+  const lang=document.documentElement.lang||'be';
+  const unavailable={
+   be:'Не атрымалася атрымаць адказ ад AI-настаўніка. Правер падключэнне і паспрабуй яшчэ раз. Калі праблема паўтараецца, звярніся да адміністратара партала.',
+   ru:'Не удалось получить ответ от ИИ-наставника. Проверь подключение и попробуй ещё раз. Если проблема повторяется, обратись к администратору портала.',
+   en:'The AI tutor could not return a response. Check your connection and try again. If the problem persists, contact the portal administrator.'
+  };
+  addChatMessage('assistant',unavailable[lang]||unavailable.be);
+  status.textContent=lang==='ru'?'ИИ-наставник временно недоступен':lang==='en'?'AI tutor temporarily unavailable':'AI-настаўнік часова недаступны';
  }finally{button.disabled=false;button.textContent='Адправіць ↗';}
 }
 $('#chatInput').disabled=false;$('#sendChat').disabled=false;
