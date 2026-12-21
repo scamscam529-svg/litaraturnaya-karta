@@ -866,12 +866,6 @@ button,input,select,textarea{touch-action:manipulation}
   root.dataset.theme=prefs.theme==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):prefs.theme;
   root.dataset.font=prefs.font;root.dataset.motion=prefs.motion?'off':'on';
   document.documentElement.lang=lang;
-  document.querySelectorAll('.nav button[data-page]').forEach(b=>{const icon=b.querySelector('.nav-icon')?.outerHTML||'';b.innerHTML=icon+(navLabels[lang][b.dataset.page]||b.dataset.page)});
-  const navLabel=$('.nav-label');if(navLabel)navLabel.textContent=navLabels[lang].nav;
-  document.querySelectorAll('.nav-group-label').forEach(el=>{el.textContent=navLabels[lang][el.dataset.groupLabel]||el.textContent});
-  const search=$('#globalSearch');if(search)search.placeholder=navLabels[lang].search;
-  const title=$('#settingsTitle');if(title)title.textContent=navLabels[lang].settings;
-  const crumb=$('#crumbTitle');if(crumb){const active=document.querySelector('.nav button.active');crumb.textContent=(navLabels[lang][active?.dataset.page]||'home').toLocaleUpperCase(lang==='be'?'be':lang==='ru'?'ru':'en')}
   window.LITERATURE_I18N?.apply(lang);
   $('#siteLanguage').value=prefs.language;$('#siteTheme').value=prefs.theme;$('#siteFont').value=prefs.font;$('#siteMotion').checked=prefs.motion;
  }
@@ -1083,6 +1077,7 @@ window.literatureKnowledge={authors,works,terms,questions};
 renderAuthors();renderWorks();renderTheory();renderQuestion();
 renderTimeline();renderCharacterMap();renderFlashcard();refreshStudent();renderTeacherDraft();
 </script>
+<script src="/i18n-literature.js"></script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL = 'https://lzgtnzlsxcrrlbpcuqxd.supabase.co';
