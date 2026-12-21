@@ -402,6 +402,34 @@ body[data-font="large"] .nav button,body[data-font="xlarge"] .nav button{font-si
 body[data-motion="off"] *,body[data-motion="off"] *::before,body[data-motion="off"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 @media(max-width:600px){.settings-panel{padding:20px;border-radius:19px}.settings-head h2{font-size:26px}}
 
+  
+/* Dark-mode contrast: dark text on light controls, light text on dark surfaces */
+body[data-theme="dark"] .field-input{background:#fff!important;color:#1c2924!important;border-color:#cdd5ce!important}
+body[data-theme="dark"] .field-input::placeholder{color:#66756d!important;opacity:1}
+body[data-theme="dark"] .field-label{color:#c6d3cb}
+body[data-theme="dark"] .answer,body[data-theme="dark"] .answer:hover,body[data-theme="dark"] .answer.selected,body[data-theme="dark"] .answer.correct,body[data-theme="dark"] .answer.wrong{color:#1c2924!important}
+body[data-theme="dark"] .prompt-chip{background:#f8f6f0;color:#1c2924!important}
+body[data-theme="dark"] .chat-message,body[data-theme="dark"] .chat-message p{background:#f2efe7;color:#1c2924!important}
+body[data-theme="dark"] .chat-message.user{background:#e3ede7;color:#1c2924!important}
+body[data-theme="dark"] .btn-light{background:#e9e4d7;color:#1c2924!important}
+body[data-theme="dark"] .quick-link{background:#f6f3eb;color:#1c2924!important}
+body[data-theme="dark"] .check-row,body[data-theme="dark"] .saved-row{background:#f7f5ef;color:#1c2924!important}
+body[data-theme="dark"] .map-node:not(.main){background:#f6f3eb;color:#1c2924!important}
+body[data-theme="dark"] .map-node:not(.main) p{color:#53645a!important}
+body[data-theme="dark"] .map-foot{background:#f3efe5;color:#53645a!important}
+body[data-theme="dark"] .flash-front{background:#f3efe4;color:#1c2924!important}
+body[data-theme="dark"] .flash-front strong{color:#1c2924!important}
+body[data-theme="dark"] .flash-front small{color:#64746c!important}
+body[data-theme="dark"] .tag{background:#edf0e9;color:#344a3d!important}
+body[data-theme="dark"] .book-desc{color:#b3c2b9}
+body[data-theme="dark"] .notice{background:#efe5d2;color:#5c503c}
+body[data-theme="dark"] .empty{color:#b3c2b9}
+.author-photo{flex:0 0 190px;min-height:190px}
+.author-body{min-height:145px}
+.author-years{background:rgba(8,28,21,.58);padding:4px 7px;border-radius:6px;bottom:12px}
+.nav button{min-height:42px}
+button,input,select,textarea{touch-action:manipulation}
+
   </style>
 </head>
 <body>
@@ -777,7 +805,7 @@ body[data-motion="off"] *,body[data-motion="off"] *::before,body[data-motion="of
 <div class="settings-modal" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <section class="settings-panel">
     <div class="settings-head"><div><div class="eyebrow">Персаналізацыя</div><h2 id="settingsTitle">Налады сайта</h2><p class="small-muted">Змяняй выгляд і зручнасць партала. Налады захаваюцца на гэтай прыладзе.</p></div><button class="settings-close" id="settingsClose" aria-label="Закрыць налады">×</button></div>
-    <div class="settings-group"><label for="siteLanguage">Мова інтэрфейсу</label><select id="siteLanguage"><option value="be">Беларуская</option><option value="ru">Русский</option><option value="en">English</option></select><p class="settings-help">Пераключэнне змяняе асноўную навігацыю і элементы кіравання. Навучальныя артыкулы пакуль застаюцца на беларускай мове.</p></div>
+    <div class="settings-group"><label for="siteLanguage">Мова інтэрфейсу</label><select id="siteLanguage"><option value="be">Беларуская</option><option value="ru">Русский</option><option value="en">English</option></select><p class="settings-help">Пераключэнне змяняе мову раздзелаў, картак, тэстаў і элементаў кіравання. Назвы твораў і імёны аўтараў захоўваюцца ў арыгінальным напісанні.</p></div>
     <div class="settings-group"><label for="siteTheme">Афармленне</label><select id="siteTheme"><option value="light">Светлая тэма</option><option value="dark">Цёмная тэма</option><option value="system">Як у сістэме</option></select></div>
     <div class="settings-group"><label for="siteFont">Памер тэксту</label><select id="siteFont"><option value="normal">Звычайны</option><option value="large">Вялікі</option><option value="xlarge">Вельмі вялікі</option></select></div>
     <div class="settings-group settings-row"><div><span class="setting-label">Паменшыць анімацыю</span><p class="settings-help">Зручна, калі рухомыя эфекты замінаюць.</p></div><input id="siteMotion" type="checkbox" aria-label="Паменшыць анімацыю"></div>
@@ -818,6 +846,7 @@ body[data-motion="off"] *,body[data-motion="off"] *::before,body[data-motion="of
   </div>
 </div>
 
+<script src="/i18n.js"></script>
 <script>
 
 /* Persistent site preferences */
@@ -842,6 +871,7 @@ body[data-motion="off"] *,body[data-motion="off"] *::before,body[data-motion="of
   const search=$('#globalSearch');if(search)search.placeholder=navLabels[lang].search;
   const title=$('#settingsTitle');if(title)title.textContent=navLabels[lang].settings;
   const crumb=$('#crumbTitle');if(crumb){const active=document.querySelector('.nav button.active');crumb.textContent=(navLabels[lang][active?.dataset.page]||'home').toLocaleUpperCase(lang==='be'?'be':lang==='ru'?'ru':'en')}
+  window.LITERATURE_I18N?.apply(lang);
   $('#siteLanguage').value=prefs.language;$('#siteTheme').value=prefs.theme;$('#siteFont').value=prefs.font;$('#siteMotion').checked=prefs.motion;
  }
  function save(){localStorage.setItem(key,JSON.stringify(prefs));apply();$('#settingsSaved').textContent='Захавана';}
