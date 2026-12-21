@@ -937,6 +937,7 @@ function navigate(id){
   $$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+id));
   $$('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
   $('#crumbTitle').textContent=pageNames[id]||'ГАЛОЎНАЯ';
+  window.applyLiteratureSettings?.();
   $('#sidebar').classList.remove('open'); $('#backdrop').classList.remove('show');
   window.scrollTo({top:0,behavior:'smooth'});
   if(id==='authors') renderAuthors(); if(id==='works') renderWorks(); if(id==='timeline')renderTimeline();if(id==='characters')renderCharacterMap();if(id==='academy')renderFlashcard();if(id==='student')refreshStudent();if(id==='teacher')renderTeacherDraft();
@@ -1322,11 +1323,11 @@ async function sendTutorMessage(){
  const input=$('#chatInput'),button=$('#sendChat'),q=input.value.trim();if(!q||button.disabled)return;
  addChatMessage('user',q);input.value='';button.disabled=true;
  const status=$('#aiStatus');status.textContent='AI-мадэль рыхтуе адказ…';
- const messages=[...document.querySelectorAll('#chatMessages .chat-message')].slice(-12).map(el=>({role:el.classList.contains('user')?'user':'assistant',content:el.innerText.replace(/^AI\s*/,'').trim()})).filter(m=>m.content);
+ const messages=[...document.querySelectorAll('#chatMessages .chat-message')].slice(-12).map(el=>({role:el.classList.contains('user')?'user':'assistant',content:el.querySelector('p')?.textContent?.trim()||''})).filter(m=>m.content);
  try{
   const {data:{session}}=await window.literatureSupabase.auth.getSession();
   if(!session){addChatMessage('assistant','Каб карыстацца генератыўным AI-настаўнікам, увайдзі ў свой акаўнт.');status.textContent='Патрэбны ўваход у акаўнт';return;}
-  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({messages})});
+  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({messages,context:JSON.stringify({authors:(window.literatureKnowledge?.authors||[]).map(a=>({name:a.name,years:a.years,bio:a.bio,works:a.works,themes:a.themes})),works:(window.literatureKnowledge?.works||[]).map(w=>({title:w.title,author:w.author,desc:w.desc,themes:w.themes,analysis:w.analysis,focus:w.focus})),terms:(window.literatureKnowledge?.terms||[])}).slice(0,20000)})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'Памылка AI-сэрвісу ('+response.status+').');
   addChatMessage('assistant',data.reply||'Не атрымалася атрымаць адказ.');
