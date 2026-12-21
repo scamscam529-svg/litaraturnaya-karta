@@ -294,9 +294,88 @@
     @media(max-width:900px){.v2-home-grid,.academy-grid,.teacher-grid,.ai-layout{grid-template-columns:1fr}.student-layout{grid-template-columns:1fr}.profile-panel{position:static}.student-main{grid-template-columns:1fr}.v2-stats{grid-template-columns:repeat(3,1fr)}}
     @media(max-width:640px){.v2-panel{padding:18px}.timeline-entry{grid-template-columns:78px minmax(0,1fr);gap:12px}.timeline-entry h3{font-size:17px}.map-node{min-width:130px}.chat-composer{flex-direction:column;align-items:stretch}.chat-composer button{width:100%}.mini-challenge{display:block}.mini-challenge .btn{margin-top:8px;width:100%}.v2-stats .stat-number{font-size:24px}.flashcard{height:260px}.chat-messages{min-height:220px}.top-actions .search{width:min(52vw,340px)}}
 
+
+
+    /* Responsive + accessibility hardening */
+    :root { color-scheme: light; }
+    html { scroll-padding-top: 82px; -webkit-text-size-adjust: 100%; }
+    body { min-width: 320px; overflow-x: hidden; }
+    img, svg, video, canvas { max-width: 100%; }
+    button, a, input, textarea, select { touch-action: manipulation; }
+    button, [role="button"], a { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 3px solid #b17c32; outline-offset: 3px; }
+    .skip-link { position: fixed; top: 10px; left: 10px; z-index: 1000; transform: translateY(-160%); padding: 12px 16px; border-radius: 10px; background: #fffdf8; color: #102b25; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+    .skip-link:focus { transform: translateY(0); }
+    .page, .v2-panel, .quiz-card, .modal-panel, .book-card, .author-card { min-width: 0; }
+    .page { overflow-wrap: anywhere; }
+    .field-input, input, textarea, select { max-width: 100%; }
+    .nav button, .btn, .chip, .round-btn { min-height: 42px; }
+    .modal { overscroll-behavior: contain; }
+    .modal-panel { max-height: calc(100dvh - 32px); display: flex; flex-direction: column; }
+    .modal-body { overscroll-behavior: contain; }
+    .hero, .quote-band, .v2-panel, .quiz-card { overflow-wrap: anywhere; }
+    @media (max-width: 760px) {
+      .sidebar { height: 100dvh; padding-bottom: max(22px, env(safe-area-inset-bottom)); }
+      .topbar { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+      .top-actions { min-width: 0; }
+      .search { min-width: 0; }
+      .page { padding-bottom: max(50px, env(safe-area-inset-bottom)); }
+      .hero { min-height: 0; }
+      .hero-actions .btn { flex: 1 1 150px; }
+      .stats, .v2-stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .timeline, .v2-timeline { margin-left: 0; }
+      .time-item { grid-template-columns: minmax(58px, 72px) minmax(0,1fr); gap: 10px; }
+      .modal { padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
+      .modal-panel { max-height: calc(100dvh - 16px); }
+      .modal-top { grid-template-columns: minmax(0, 100px) minmax(0,1fr); }
+      .modal-heading { min-width: 0; }
+      .modal-heading h2 { overflow-wrap: anywhere; }
+    }
+    @media (max-width: 480px) {
+      .topbar { gap: 7px; }
+      .top-actions { gap: 7px; }
+      .search { width: min(52vw, 230px); padding: 9px 10px; }
+      .search input { font-size: 16px; }
+      .round-btn { flex: 0 0 38px; }
+      .hero { padding: 25px 19px; }
+      .hero h1 { font-size: clamp(32px, 9vw, 39px); }
+      .hero p, .lead { font-size: 14px; }
+      .stat { padding: 15px; }
+      .stat-number { font-size: 27px; }
+      .quiz-card { padding: 20px 16px; }
+      .quiz-question { font-size: 22px; }
+      .time-item { grid-template-columns: 1fr; gap: 7px; }
+      .time-item:before { left: -32px; }
+      .timeline { padding-left: 30px; }
+      .modal-top { grid-template-columns: 1fr; }
+      .modal-image { height: 145px; min-height: 145px; }
+      .modal-heading { padding: 18px; }
+      .modal-body { padding: 18px; }
+      .footer { padding-bottom: 12px; }
+    }
+    @media (max-width: 360px) {
+      .topbar { padding-left: 10px; padding-right: 10px; }
+      .search { width: 48vw; }
+      .page { padding-left: 13px; padding-right: 13px; }
+      .stats, .v2-stats { gap: 8px; }
+      .stat { padding: 12px; }
+      .hero-actions .btn { width: 100%; }
+      .modal-close { top: 10px; right: 10px; }
+    }
+    @media (hover: none) {
+      .author-card:hover, .book-card:hover, .feature:hover, .btn:hover { transform: none; box-shadow: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    @media (prefers-contrast: more) {
+      :root { --muted: #43534a; --line: rgba(15,35,27,.35); }
+      .field-input, .search, .answer, .chip { border-width: 2px; }
+    }
   </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Перайсці да асноўнага змесціва</a>
 <div class="app">
   <aside class="sidebar" id="sidebar">
     <div class="brand">
@@ -325,7 +404,7 @@
     </div>
   </aside>
   <div class="backdrop" id="backdrop"></div>
-  <main class="main">
+  <main class="main" id="main-content" tabindex="-1">
     <header class="topbar">
       <div style="display:flex;align-items:center;gap:14px">
         <button class="round-btn mobile-menu" id="menuBtn" aria-label="Адкрыць меню">☰</button>
