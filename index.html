@@ -806,8 +806,16 @@ const characterMaps = {
   apostle:{title:'«Зацюканы апостал» · Андрэй Макаёнак',note:'П’еса — трагікамедыя. Схема паказвае галоўны канфлікт: унутры сямейнай прасторы барацьба за ўплыў і ўладу разбурае давер. Для дэталёвай характарыстыкі звярайся са спісам дзейных асоб у тэксце.',nodes:[['Дзіця / Апостал','Персанаж, праз погляд якога выяўляецца крытыка дарослага свету.','main'],['Бацькі','Сямейная ўлада і супярэчлівыя мадэлі паводзін.',''],['Сямейнае асяроддзе','Прастора, дзе праяўляюцца маніпуляцыя і крывадушнасць.',''],['Грамадскі канфлікт','Сатырычнае адлюстраванне барацьбы за ўладу і ўплыў.','']]}
 };
 let timelineFilter='all', activeCharacterMap='sign', flashIndex=0, flashOrder=terms.map((_,i)=>i), chatMessages=[];
-function readStore(key,fallback){try{const v=JSON.parse(localStorage.getItem('litkarte:'+key));return v===null?fallback:v}catch{return fallback}}
-function writeStore(key,value){try{localStorage.setItem('litkarte:'+key,JSON.stringify(value));return true}catch{return false}}
+window.literatureStorageScope='guest';
+window.literatureStorageKey=(key)=>'litkarte:'+(window.literatureStorageScope||'guest')+':'+key;
+try{
+  const legacyProgress=localStorage.getItem('litkarte:progress');
+  if(localStorage.getItem('litkarte:guest:progress')===null&&legacyProgress!==null){
+    localStorage.setItem('litkarte:guest:progress',legacyProgress);
+  }
+}catch(e){console.warn('Не атрымалася перанесці лакальны прагрэс у гасцявое сховішча',e);}
+function readStore(key,fallback){try{const v=JSON.parse(localStorage.getItem(window.literatureStorageKey(key)));return v===null?fallback:v}catch{return fallback}}
+function writeStore(key,value){try{localStorage.setItem(window.literatureStorageKey(key),JSON.stringify(value));return true}catch{return false}}
 function getProgress(){return readStore('progress', {read:[],favorites:[],quizzes:0,termsKnown:[],notes:'',profile:{name:'',goal:'Урокі'}})}
 function setProgress(p){writeStore('progress',p);refreshStudent();if(window.literatureSyncProgress)window.literatureSyncProgress(p);}
 function refreshStudent(){
@@ -1048,6 +1056,7 @@ async function renderAdminApplications(){
 }
 async function onSessionChanged(newSession){
   session=newSession;
+  window.literatureSetStorageScope?.(session?.user?.id||null);
   profile=null;
   if(session){
     try{profile=await getProfile(session.user);}catch(e){console.error('Не атрымалася прачытаць профіль',e);}
@@ -1067,7 +1076,8 @@ async function onSessionChanged(newSession){
 
 async function hydrateProgress(){
   if(!session)return;
-  const p=JSON.parse(localStorage.getItem('litkarte:progress')||'{"read":[],"favorites":[],"quizzes":0,"termsKnown":[],"notes":"","profile":{"name":"","goal":"Урокі"}}');
+  const progressStorageKey=window.literatureStorageKey('progress');
+  const p=JSON.parse(localStorage.getItem(progressStorageKey)||'{"read":[],"favorites":[],"quizzes":0,"termsKnown":[],"notes":"","profile":{"name":"","goal":"Урокі"}}');
   const {data:rows,error}=await sb.from('learning_progress').select('item_key,item_type,status').eq('user_id',session.user.id);
   if(error){console.warn(error);return;}
   const read=(rows||[]).filter(x=>x.item_type==='work'&&x.status==='completed').map(x=>Number(x.item_key)).filter(Number.isInteger);
@@ -1078,7 +1088,7 @@ async function hydrateProgress(){
   if(notes?.body && !p.notes)p.notes=notes.body;
   const {data:bookmarks}=await sb.from('bookmarks').select('resource_type,resource_key').eq('user_id',session.user.id);
   if(bookmarks?.length)p.favorites=[...new Set([...(p.favorites||[]),...bookmarks.map(x=>x.resource_type+':'+x.resource_key)])];
-  localStorage.setItem('litkarte:progress',JSON.stringify(p));
+  localStorage.setItem(progressStorageKey,JSON.stringify(p));
   document.querySelector('#studentName').value=profile?.display_name||p.profile?.name||'';
   document.querySelector('#studentNotes').value=p.notes||'';
   const event=new CustomEvent('literature-progress-loaded');window.dispatchEvent(event);
@@ -1144,7 +1154,14 @@ window.literatureSaveNotes=async(body)=>{
   return sb.from('learning_notes').insert({user_id:userId,resource_type:'general',resource_key:'student-notes',title:'Мае нататкі',body:String(body??'')});
 };
 window.literatureRecordQuiz=async(score,total)=>{if(session){const {error}=await sb.from('quiz_attempts').insert({user_id:session.user.id,quiz_key:'general',score,total_questions:total});if(error)console.warn(error);}};
-window.literatureRefreshStudent=()=>{if(typeof window.refreshStudent==='function'){window.refreshStudent();return;}const p=JSON.parse(localStorage.getItem('litkarte:progress')||'{}');const c=$('#statRead');if(c)c.textContent=(p.read||[]).length;};
+window.literatureRefreshStudent=()=>{if(typeof window.refreshStudent==='function'){window.refreshStudent();return;}const p=JSON.parse(localStorage.getItem(window.literatureStorageKey('progress'))||'{}');const c=$('#statRead');if(c)c.textContent=(p.read||[]).length;};
+window.literatureSetStorageScope=(userId)=>{
+  const nextScope=userId?'user:'+userId:'guest';
+  if(window.literatureStorageScope===nextScope)return;
+  window.literatureStorageScope=nextScope;
+  if(typeof window.refreshStudent==='function')window.refreshStudent();
+  if(typeof window.renderTeacherDraft==='function')window.renderTeacherDraft();
+};
 
 $('#authForm').addEventListener('submit',async e=>{
   e.preventDefault();
