@@ -1085,6 +1085,9 @@ async function hydrateProgress(){
   if(termsKnown.length)p.termsKnown=[...new Set([...(p.termsKnown||[]),...termsKnown])];
   const {data:notes}=await sb.from('learning_notes').select('body').eq('user_id',session.user.id).eq('resource_type','general').eq('resource_key','student-notes').limit(1).maybeSingle();
   if(notes?.body && !p.notes)p.notes=notes.body;
+  const {count:quizCount,error:quizCountError}=await sb.from('quiz_attempts').select('id',{count:'exact',head:true}).eq('user_id',session.user.id);
+  if(!quizCountError&&Number.isInteger(quizCount))p.quizzes=Math.max(Number(p.quizzes)||0,quizCount);
+  else if(quizCountError)console.warn('Не атрымалася загрузіць колькасць тэстаў',quizCountError);
   const {data:bookmarks}=await sb.from('bookmarks').select('resource_type,resource_key').eq('user_id',session.user.id);
   if(bookmarks?.length)p.favorites=[...new Set([...(p.favorites||[]),...bookmarks.map(x=>x.resource_type+':'+x.resource_key)])];
   localStorage.setItem(progressStorageKey,JSON.stringify(p));
