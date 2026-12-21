@@ -19,7 +19,7 @@ function convert(value,lang){
  if(m)return ix===0?'ПОНЯТИЕ '+m[1]:'TERM '+m[1];
  m=key.match(/^Адкрыць біяграфію\s+(.+)$/);
  if(m)return (ix===0?'Открыть биографию ':'Open biography ')+convert(m[1],lang);
- m=key.match(/^Партрэт:\s*(.+)$/);
+ m=key.match(/^Партрэт\s*:?\s*(.+)$/);
  if(m)return (ix===0?'Портрет: ':'Portrait: ')+convert(m[1],lang);
  return raw;
 }
