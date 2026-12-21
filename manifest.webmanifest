@@ -1,0 +1,19 @@
+{
+  "name": "Літаратурная карта — Беларуская літаратура, 11 клас",
+  "short_name": "Літаратурная карта",
+  "lang": "be",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f1e8",
+  "theme_color": "#102b25",
+  "description": "Інтэрактыўная энцыклапедыя і навучальная платформа па беларускай літаратуры.",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
