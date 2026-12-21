@@ -1,4 +1,4 @@
-const CACHE_NAME = 'literaturnaya-karta-v4';
+const CACHE_NAME = 'literaturnaya-karta-v5';
 const CORE_FILES = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', event => {
