@@ -1091,20 +1091,58 @@ let syncTimer=null;
 window.literatureSyncProgress=(p)=>{
   if(!session)return;
   clearTimeout(syncTimer);
+  const userId=session.user.id;
+  const snapshot=JSON.parse(JSON.stringify(p||{}));
   syncTimer=setTimeout(async()=>{
+    if(!session||session.user.id!==userId)return;
     try{
       const rows=[];
-      (p.read||[]).forEach(i=>rows.push({user_id:session.user.id,item_key:String(i),item_type:'work',status:'completed',completed_at:new Date().toISOString()}));
-      (p.termsKnown||[]).forEach(i=>rows.push({user_id:session.user.id,item_key:String(i),item_type:'term',status:'completed',completed_at:new Date().toISOString()}));
-      if(rows.length){const {error}=await sb.from('learning_progress').upsert(rows,{onConflict:'user_id,item_key,item_type'});if(error)console.warn(error);}
-      const favs=(p.favorites||[]).map(x=>{const [type,key]=x.split(':');return {user_id:session.user.id,resource_type:type==='author'?'author':'work',resource_key:key};});
-      if(favs.length){const {error}=await sb.from('bookmarks').upsert(favs,{onConflict:'user_id,resource_type,resource_key'});if(error)console.warn(error);}
-      if(p.notes)await window.literatureSaveNotes(p.notes);
+      (snapshot.read||[]).forEach(i=>rows.push({user_id:userId,item_key:String(i),item_type:'work',status:'completed',completed_at:new Date().toISOString()}));
+      (snapshot.termsKnown||[]).forEach(i=>rows.push({user_id:userId,item_key:String(i),item_type:'term',status:'completed',completed_at:new Date().toISOString()}));
+      if(rows.length){
+        const {error}=await sb.from('learning_progress').upsert(rows,{onConflict:'user_id,item_key,item_type'});
+        if(error)throw error;
+      }
+      const {data:remoteProgress,error:progressReadError}=await sb.from('learning_progress').select('item_key,item_type').eq('user_id',userId).in('item_type',['work','term']);
+      if(progressReadError)throw progressReadError;
+      const progressKeep=new Set(rows.map(x=>x.item_type+':'+x.item_key));
+      for(const row of remoteProgress||[]){
+        if(!progressKeep.has(row.item_type+':'+row.item_key)){
+          const {error}=await sb.from('learning_progress').delete().eq('user_id',userId).eq('item_type',row.item_type).eq('item_key',row.item_key);
+          if(error)throw error;
+        }
+      }
+      const favs=(snapshot.favorites||[]).map(x=>{
+        const [type,key]=x.split(':');
+        return {user_id:userId,resource_type:type==='author'?'author':'work',resource_key:key};
+      });
+      if(favs.length){
+        const {error}=await sb.from('bookmarks').upsert(favs,{onConflict:'user_id,resource_type,resource_key'});
+        if(error)throw error;
+      }
+      const {data:remoteBookmarks,error:bookmarkReadError}=await sb.from('bookmarks').select('id,resource_type,resource_key').eq('user_id',userId);
+      if(bookmarkReadError)throw bookmarkReadError;
+      const bookmarkKeep=new Set(favs.map(x=>x.resource_type+':'+x.resource_key));
+      for(const row of remoteBookmarks||[]){
+        if(!bookmarkKeep.has(row.resource_type+':'+row.resource_key)){
+          const {error}=await sb.from('bookmarks').delete().eq('user_id',userId).eq('id',row.id);
+          if(error)throw error;
+        }
+      }
+      const noteResult=await window.literatureSaveNotes(snapshot.notes||'');
+      if(noteResult?.error)throw noteResult.error;
     }catch(e){console.warn('Сінхранізацыя не завершана',e);}
   },500);
 };
 window.literatureUpdateProfile=async(p)=>{if(!session)return;const {error}=await sb.from('profiles').update({display_name:p.name||'Вучань'}).eq('id',session.user.id);if(error)console.warn(error);};
-window.literatureSaveNotes=async(body)=>{if(!session)return;const {data}=await sb.from('learning_notes').select('id').eq('user_id',session.user.id).eq('resource_type','general').eq('resource_key','student-notes').limit(1).maybeSingle();if(data?.id)return sb.from('learning_notes').update({body,title:'Мае нататкі'}).eq('id',data.id);return sb.from('learning_notes').insert({user_id:session.user.id,resource_type:'general',resource_key:'student-notes',title:'Мае нататкі',body});};
+window.literatureSaveNotes=async(body)=>{
+  if(!session)return {error:new Error('Карыстальнік не аўтарызаваны')};
+  const userId=session.user.id;
+  const {data,error:readError}=await sb.from('learning_notes').select('id').eq('user_id',userId).eq('resource_type','general').eq('resource_key','student-notes').limit(1).maybeSingle();
+  if(readError)return {error:readError};
+  if(data?.id)return sb.from('learning_notes').update({body:String(body??''),title:'Мае нататкі'}).eq('id',data.id);
+  return sb.from('learning_notes').insert({user_id:userId,resource_type:'general',resource_key:'student-notes',title:'Мае нататкі',body:String(body??'')});
+};
 window.literatureRecordQuiz=async(score,total)=>{if(session){const {error}=await sb.from('quiz_attempts').insert({user_id:session.user.id,quiz_key:'general',score,total_questions:total});if(error)console.warn(error);}};
 window.literatureRefreshStudent=()=>{if(typeof window.refreshStudent==='function'){window.refreshStudent();return;}const p=JSON.parse(localStorage.getItem('litkarte:progress')||'{}');const c=$('#statRead');if(c)c.textContent=(p.read||[]).length;};
 
@@ -1118,12 +1156,12 @@ $('#authForm').addEventListener('submit',async e=>{
       if(!displayName){authMessage('Укажы імя або псеўданім.','error');return;}
       const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:displayName},emailRedirectTo:location.origin}});
       if(error)throw error;
-      if(data.session){await onSessionChanged(data.session);authMessage('Акаўнт створаны. Ты ўвайшоў у партал.','success');}
+      if(data.session){await scheduleSessionChanged(data.session);authMessage('Акаўнт створаны. Ты ўвайшоў у партал.','success');}
       else authMessage('Акаўнт створаны. Правер пошту і пацвердзі адрас, каб завяршыць рэгістрацыю. Бясплатная пошта Supabase можа абмяжоўваць адпраўку на адрасы па-за камандай; для адкрытай рэгістрацыі ўсіх вучняў трэба падключыць уласны бясплатны SMTP.','success');
     }else{
       const {data,error}=await sb.auth.signInWithPassword({email,password});
       if(error)throw error;
-      await onSessionChanged(data.session);authMessage('Ты паспяхова ўвайшоў.','success');closeAuth();
+      await scheduleSessionChanged(data.session);authMessage('Ты паспяхова ўвайшоў.','success');closeAuth();
     }
   }catch(err){authMessage(err.message||'Не атрымалася выканаць запыт. Правер даныя і паспрабуй яшчэ раз.','error');}
   finally{$('#authSubmit').disabled=false;$('#authSubmit').textContent=authMode==='signup'?'Стварыць акаўнт':'Увайсці';}
@@ -1174,9 +1212,23 @@ function localTutorAnswer(question){
 $('#chatInput').disabled=false;$('#sendChat').disabled=false;
 $('#sendChat').addEventListener('click',()=>{const q=$('#chatInput').value.trim();if(!q)return;addChatMessage('user',q);$('#chatInput').value='';$('#sendChat').disabled=true;setTimeout(()=>{addChatMessage('assistant',localTutorAnswer(q));$('#sendChat').disabled=false;},120);});
 
-sb.auth.onAuthStateChange((_event,newSession)=>{void onSessionChanged(newSession);});
+let sessionChangeQueue=Promise.resolve();
+let lastHandledSessionId;
+function scheduleSessionChanged(nextSession){
+  sessionChangeQueue=sessionChangeQueue
+    .then(()=>new Promise(resolve=>setTimeout(resolve,0)))
+    .then(async()=>{
+      const nextId=nextSession?.user?.id||null;
+      if(nextId===lastHandledSessionId)return;
+      await onSessionChanged(nextSession);
+      lastHandledSessionId=nextId;
+    })
+    .catch(error=>console.error('Не атрымалася абнавіць стан акаўнта',error));
+  return sessionChangeQueue;
+}
+sb.auth.onAuthStateChange((_event,newSession)=>{void scheduleSessionChanged(newSession);});
 const {data:{session:initialSession}}=await sb.auth.getSession();
-await onSessionChanged(initialSession);
+await scheduleSessionChanged(initialSession);
 setAuthMode('signin');
 </script>
 
