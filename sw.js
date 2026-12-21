@@ -1,5 +1,5 @@
-const CACHE_NAME = 'literaturnaya-karta-v10';
-const CORE_FILES = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/i18n.js', '/i18n-content.js', '/i18n-authors-a.js', '/i18n-authors-b.js', '/i18n-works.js', '/i18n-structure.js', '/i18n-static-pages.js'];
+const CACHE_NAME = 'literaturnaya-karta-v11';
+const CORE_FILES = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/i18n.js', '/i18n-content.js', '/i18n-glossary-extra.js', '/i18n-authors-a.js', '/i18n-authors-b.js', '/i18n-works.js', '/i18n-structure.js', '/i18n-static-pages.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
