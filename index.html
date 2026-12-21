@@ -45,6 +45,7 @@
     .brand-sub { font-size: 9px; color: #b7c8bf; letter-spacing: .2em; text-transform: uppercase; margin-top: 4px; }
     .nav-label { color: #8ca69a; letter-spacing: .16em; font-size: 9px; text-transform: uppercase; margin: 27px 12px 10px; }
     .nav { display: grid; gap: 5px; }
+    .nav-group-label{color:#8ca69a;letter-spacing:.13em;font-size:9px;font-weight:700;padding:16px 13px 3px;margin-top:3px}
     .nav button { width: 100%; color: #c8d6cf; display: flex; align-items: center; gap: 12px; border: 0; background: transparent; padding: 12px 13px; border-radius: 12px; text-align: left; font-size: 13px; transition: .2s ease; }
     .nav button:hover { color: white; background: rgba(255,255,255,.08); }
     .nav button.active { color: #162f27; background: #e7d5b4; font-weight: 700; box-shadow: 0 7px 18px rgba(0,0,0,.13); }
@@ -414,14 +415,17 @@ body[data-motion="off"] *,body[data-motion="off"] *::before,body[data-motion="of
     <div class="nav-label">Навігацыя па партале</div>
     <nav class="nav" aria-label="Галоўная навігацыя">
       <button class="active" data-page="home"><span class="nav-icon">⌂</span>Галоўная</button>
+      <div class="nav-group-label" data-group-label="study">ВЫВУЧЭННЕ</div>
       <button data-page="authors"><span class="nav-icon">✒</span>Аўтары</button>
       <button data-page="works"><span class="nav-icon">▤</span>Творы</button>
       <button data-page="period"><span class="nav-icon">◷</span>Літаратурны працэс</button>
       <button data-page="theory"><span class="nav-icon">❖</span>Тэорыя літаратуры</button>
+      <div class="nav-group-label" data-group-label="practice">ПРАКТЫКА</div>
       <button data-page="quiz"><span class="nav-icon">✓</span>Праверка ведаў</button>
       <button data-page="timeline"><span class="nav-icon">⌁</span>Храналогія</button>
       <button data-page="characters"><span class="nav-icon">◎</span>Карта герояў</button>
       <button data-page="academy"><span class="nav-icon">✧</span>Акадэмія</button>
+      <div class="nav-group-label" data-group-label="personal">АСАБІСТАЯ ПРАСТОРА</div>
       <button data-page="student"><span class="nav-icon">◉</span>Мой кабінет</button>
       <button data-page="teacher"><span class="nav-icon">▣</span>Настаўніку</button>
       <button data-page="ai"><span class="nav-icon">✳</span>AI-настаўнік</button>
@@ -473,7 +477,8 @@ body[data-motion="off"] *,body[data-motion="off"] *::before,body[data-motion="of
         <article class="feature" data-go="period" role="button" tabindex="0"><div class="feature-icon">◷</div><h3>Літаратура і эпоха</h3><p>Як гістарычныя змены адлюстраваліся ў беларускай прозе, паэзіі і драматургіі.</p></article>
         <article class="feature" data-go="theory" role="button" tabindex="0"><div class="feature-icon">❖</div><h3>Тэорыя літаратуры</h3><p>Паняцці з падручніка — з тлумачэннямі і прыкладамі іх выкарыстання пры аналізе твора.</p></article>
         <article class="feature" data-go="quiz" role="button" tabindex="0"><div class="feature-icon">✓</div><h3>Правер сябе</h3><p>Тэст па аўтарах, творах, жанрах і гісторыка-літаратурным кантэксце.</p></article>
-        <article class="feature" data-go="sources" role="button" tabindex="0"><div class="feature-icon">↗</div><h3>Крыніцы і падручнік</h3><p>Бібліяграфічная аснова партала і дадатковыя матэрыялы для самастойнага чытання.</p></article>
+        <article class="feature" data-go="ai" role="button" tabindex="0"><div class="feature-icon">✳</div><h3>AI-настаўнік</h3><p>Задай пытанне пра твор, папрасі растлумачыць героя або падрыхтаваць цябе да адказу.</p></article>
+      <article class="feature" data-go="sources" role="button" tabindex="0"><div class="feature-icon">↗</div><h3>Крыніцы і падручнік</h3><p>Бібліяграфічная аснова партала і дадатковыя матэрыялы для самастойнага чытання.</p></article>
       </div>
       <div class="v2-home-grid">
         <article class="v2-panel study-panel">
@@ -822,9 +827,9 @@ body[data-motion="off"] *,body[data-motion="off"] *::before,body[data-motion="of
  let prefs={...defaults};
  try{prefs={...defaults,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{}
  const navLabels={
-  be:{home:'Галоўная',authors:'Аўтары',works:'Творы',period:'Літаратурны працэс',theory:'Тэорыя літаратуры',quiz:'Праверка ведаў',timeline:'Храналогія',characters:'Карта герояў',academy:'Акадэмія',student:'Мой кабінет',teacher:'Настаўніку',ai:'AI-настаўнік',sources:'Крыніцы',nav:'Навігацыя па партале',search:'Знайсці аўтара, твор або паняцце…',settings:'Налады сайта'},
-  ru:{home:'Главная',authors:'Авторы',works:'Произведения',period:'Литературный процесс',theory:'Теория литературы',quiz:'Проверка знаний',timeline:'Хронология',characters:'Карта персонажей',academy:'Академия',student:'Мой кабинет',teacher:'Учителю',ai:'ИИ-наставник',sources:'Источники',nav:'Навигация по порталу',search:'Найти автора, произведение или понятие…',settings:'Настройки сайта'},
-  en:{home:'Home',authors:'Authors',works:'Works',period:'Literary process',theory:'Literary theory',quiz:'Knowledge check',timeline:'Timeline',characters:'Character map',academy:'Academy',student:'My account',teacher:'For teachers',ai:'AI tutor',sources:'Sources',nav:'Portal navigation',search:'Find an author, work or term…',settings:'Site settings'}
+  be:{home:'Галоўная',authors:'Аўтары',works:'Творы',period:'Літаратурны працэс',theory:'Тэорыя літаратуры',quiz:'Праверка ведаў',timeline:'Храналогія',characters:'Карта герояў',academy:'Акадэмія',student:'Мой кабінет',teacher:'Настаўніку',ai:'AI-настаўнік',sources:'Крыніцы',nav:'Навігацыя па партале',study:'ВЫВУЧЭННЕ',practice:'ПРАКТЫКА',personal:'АСАБІСТАЯ ПРАСТОРА',search:'Знайсці аўтара, твор або паняцце…',settings:'Налады сайта'},
+  ru:{home:'Главная',authors:'Авторы',works:'Произведения',period:'Литературный процесс',theory:'Теория литературы',quiz:'Проверка знаний',timeline:'Хронология',characters:'Карта персонажей',academy:'Академия',student:'Мой кабинет',teacher:'Учителю',ai:'ИИ-наставник',sources:'Источники',nav:'Навигация по порталу',study:'ИЗУЧЕНИЕ',practice:'ПРАКТИКА',personal:'ЛИЧНОЕ ПРОСТРАНСТВО',search:'Найти автора, произведение или понятие…',settings:'Настройки сайта'},
+  en:{home:'Home',authors:'Authors',works:'Works',period:'Literary process',theory:'Literary theory',quiz:'Knowledge check',timeline:'Timeline',characters:'Character map',academy:'Academy',student:'My account',teacher:'For teachers',ai:'AI tutor',sources:'Sources',nav:'Portal navigation',study:'LEARNING',practice:'PRACTICE',personal:'PERSONAL SPACE',search:'Find an author, work or term…',settings:'Site settings'}
  };
  function apply(){
   const root=document.body,lang=prefs.language;
@@ -833,6 +838,7 @@ body[data-motion="off"] *,body[data-motion="off"] *::before,body[data-motion="of
   document.documentElement.lang=lang;
   document.querySelectorAll('.nav button[data-page]').forEach(b=>{const icon=b.querySelector('.nav-icon')?.outerHTML||'';b.innerHTML=icon+(navLabels[lang][b.dataset.page]||b.dataset.page)});
   const navLabel=$('.nav-label');if(navLabel)navLabel.textContent=navLabels[lang].nav;
+  document.querySelectorAll('.nav-group-label').forEach(el=>{el.textContent=navLabels[lang][el.dataset.groupLabel]||el.textContent});
   const search=$('#globalSearch');if(search)search.placeholder=navLabels[lang].search;
   const title=$('#settingsTitle');if(title)title.textContent=navLabels[lang].settings;
   const crumb=$('#crumbTitle');if(crumb){const active=document.querySelector('.nav button.active');crumb.textContent=(navLabels[lang][active?.dataset.page]||'home').toLocaleUpperCase(lang==='be'?'be':lang==='ru'?'ru':'en')}
