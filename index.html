@@ -67,11 +67,12 @@
     .mobile-menu { display: none; }
     .page { display: none; padding: 44px 5.2% 72px; max-width: 1520px; margin: 0 auto; animation: appear .35s ease; }
     .page.active { display: block; }
+    .page { min-width:0; overflow-x:clip; }
     @keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .eyebrow { color: #96713b; text-transform: uppercase; letter-spacing: .19em; font-size: 10px; font-weight: 700; display: flex; align-items: center; gap: 9px; }
     .eyebrow:before { content: ''; width: 24px; height: 1px; background: var(--gold); }
     h1,h2,h3,h4,p { margin-top: 0; }
-    h1,h2,h3 { font-family: 'Playfair Display', serif; }
+    h1,h2,h3 { font-family: 'Playfair Display', serif; max-width:100%; overflow-wrap:anywhere; }
     h1 { font-size: clamp(42px, 5vw, 70px); letter-spacing: -.045em; line-height: 1.02; font-weight: 600; }
     h2 { font-size: clamp(31px, 3.2vw, 44px); letter-spacing: -.03em; line-height: 1.1; font-weight: 600; margin-bottom: 13px; }
     h3 { font-size: 23px; line-height: 1.18; font-weight: 600; }
@@ -1075,7 +1076,7 @@ $('#globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=e.
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}
 let deferredInstallPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;$('#installBtn').hidden=false;});$('#installBtn').addEventListener('click',async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;$('#installBtn').hidden=true;});
 
-window.literatureKnowledge={authors,works,terms,questions};
+window.literatureKnowledge={authors,works,terms,questions,timelineItems,characterMaps};
 renderAuthors();renderWorks();renderTheory();renderQuestion();
 renderTimeline();renderCharacterMap();renderFlashcard();refreshStudent();renderTeacherDraft();
 </script>
