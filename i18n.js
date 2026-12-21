@@ -38,6 +38,6 @@ let current='be';
 const observer=new MutationObserver(records=>{if(current==='be')return;records.forEach(r=>{r.addedNodes.forEach(n=>walk(n,current));if(r.type==='attributes'&&r.target)attrs(r.target,current);});});
 observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['placeholder','title','aria-label','alt']});
 function apply(lang){current=['be','ru','en'].includes(lang)?lang:'be';document.documentElement.lang=current;walk(document.body,current);}
-window.LITERATURE_I18N={apply,convert,get language(){return current;}};
+window.LITERATURE_I18N={apply,convert,extend:function(extra){extra.forEach(([be,ru,en])=>T[be]=[ru,en]);apply(current);},get language(){return current;}};
 
 })();
