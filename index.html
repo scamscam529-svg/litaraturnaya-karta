@@ -1179,7 +1179,17 @@ $('#authForm').addEventListener('submit',async e=>{
       if(error)throw error;
       await scheduleSessionChanged(data.session);authMessage('Ты паспяхова ўвайшоў.','success');closeAuth();
     }
-  }catch(err){authMessage(err.message||'Не атрымалася выканаць запыт. Правер даныя і паспрабуй яшчэ раз.','error');}
+  }catch(err){
+    const message=String(err?.message||'');
+    const mailFailure=/(535|smtp|unexpected_failure|email.*(send|deliver)|sending.*email)/i.test(message);
+    if(mailFailure){
+      authMessage('Не ўдалося адправіць ліст для пацвярджэння. Адміністратару трэба праверыць SMTP у Supabase: Authentication → SMTP Settings. Пацвярджэнне email застаецца ўключаным для абароны акаўнтаў.','error');
+      console.error('Памылка адпраўкі email у Supabase Auth',{code:err?.code,status:err?.status});
+    }else{
+      authMessage(message||'Не атрымалася выканаць запыт. Правер даныя і паспрабуй яшчэ раз.','error');
+      console.error('Памылка аўтарызацыі',{code:err?.code,status:err?.status});
+    }
+  }
   finally{$('#authSubmit').disabled=false;$('#authSubmit').textContent=authMode==='signup'?'Стварыць акаўнт':'Увайсці';}
 });
 
